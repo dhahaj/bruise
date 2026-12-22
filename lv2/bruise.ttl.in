@@ -1,0 +1,131 @@
+@prefix doap:   <http://usefulinc.com/ns/doap#> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+@prefix opts:   <http://lv2plug.in/ns/ext/options#> .
+@prefix pprops: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix units:  <http://lv2plug.in/ns/extensions/units#> .
+@prefix urid:   <http://lv2plug.in/ns/ext/urid#> .
+
+<urn:strayvoltage:bruise>
+    a lv2:Plugin , lv2:DistortionPlugin , doap:Project ;
+    doap:name "Bruise" ;
+    doap:maintainer [
+        foaf:name "Stray Voltage"
+    ] ;
+    rdfs:comment "A blues overdrive pedal in both of its modes, modelled transistor by transistor: a JFET input buffer, two discrete op-amp gain stages on one dual-gang Gain pot with silicon diodes clipping between them, Tone and Level, and a discrete output stage with a gyrator for its bass bump. Mono in, mono out. 0 dBFS at the input counts as a 2 V peak at the pedal's input jack." ;
+    lv2:minorVersion @PROJECT_VERSION_MINOR@ ;
+    lv2:microVersion @PROJECT_VERSION_PATCH@ ;
+    lv2:optionalFeature lv2:hardRTCapable , urid:map , opts:options ;
+    lv2:port [
+        a lv2:AudioPort , lv2:InputPort ;
+        lv2:index 0 ;
+        lv2:symbol "in" ;
+        lv2:name "In"
+    ] , [
+        a lv2:AudioPort , lv2:OutputPort ;
+        lv2:index 1 ;
+        lv2:symbol "out" ;
+        lv2:name "Out"
+    ] , [
+        a lv2:ControlPort , lv2:InputPort ;
+        lv2:index 2 ;
+        lv2:symbol "gain" ;
+        lv2:name "Gain" ;
+        lv2:default 3.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 10.0 ;
+        rdfs:comment "The dual-gang Gain pot, one gang in each gain stage. From light crunch at 0 to thick, compressed overdrive at 10."
+    ] , [
+        a lv2:ControlPort , lv2:InputPort ;
+        lv2:index 3 ;
+        lv2:symbol "tone" ;
+        lv2:name "Tone" ;
+        lv2:default 5.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 10.0 ;
+        rdfs:comment "After the clipping. Up for bite and sparkle, down for a rounder, darker voice."
+    ] , [
+        a lv2:ControlPort , lv2:InputPort ;
+        lv2:index 4 ;
+        lv2:symbol "level" ;
+        lv2:name "Level" ;
+        lv2:default 3.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 10.0 ;
+        rdfs:comment "The output volume. Unity is around 3; flat out it is about 25 dB louder than that."
+    ] , [
+        a lv2:ControlPort , lv2:InputPort ;
+        lv2:index 5 ;
+        lv2:symbol "mode" ;
+        lv2:name "Mode" ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint [
+            rdfs:label "Standard" ;
+            rdf:value 0
+        ] , [
+            rdfs:label "Custom" ;
+            rdf:value 1
+        ] ;
+        rdfs:comment "Standard is the original circuit. Custom keeps deep bass away from the diodes, fills out the low mids and softens the top. A flip glides over 30 ms, so it never clicks."
+    ] , [
+        a lv2:ControlPort , lv2:InputPort ;
+        lv2:index 6 ;
+        lv2:symbol "inTrim" ;
+        lv2:name "In Trim" ;
+        lv2:default 0.0 ;
+        lv2:minimum -18.0 ;
+        lv2:maximum 18.0 ;
+        units:unit units:db ;
+        rdfs:comment "Matches your input level to the pedal. It changes how hard the circuit is driven, not just the volume. If everything sounds too dirty, turn this down."
+    ] , [
+        a lv2:ControlPort , lv2:InputPort ;
+        lv2:index 7 ;
+        lv2:symbol "outTrim" ;
+        lv2:name "Out Trim" ;
+        lv2:default 0.0 ;
+        lv2:minimum -36.0 ;
+        lv2:maximum 12.0 ;
+        units:unit units:db ;
+        rdfs:comment "A plain level change after the pedal."
+    ] , [
+        a lv2:ControlPort , lv2:InputPort ;
+        lv2:index 8 ;
+        lv2:symbol "quality" ;
+        lv2:name "Quality" ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 4 ;
+        lv2:portProperty lv2:integer , lv2:enumeration , pprops:expensive ;
+        lv2:scalePoint [
+            rdfs:label "Auto" ;
+            rdf:value 0
+        ] , [
+            rdfs:label "Low" ;
+            rdf:value 1
+        ] , [
+            rdfs:label "Medium" ;
+            rdf:value 2
+        ] , [
+            rdfs:label "High" ;
+            rdf:value 3
+        ] , [
+            rdfs:label "Ultra" ;
+            rdf:value 4
+        ] ;
+        rdfs:comment "How fast the circuit model runs, and so how much CPU it takes. Low runs it at 44.1 or 48 kHz, Medium at twice that, High at four times (like the desktop plug-in) and Ultra at eight times. Each step up doubles the CPU and lowers the aliasing. Auto picks Low on a Raspberry Pi 4, Medium on a Pi 5 and High on a PC."
+    ] , [
+        a lv2:ControlPort , lv2:OutputPort ;
+        lv2:index 9 ;
+        lv2:symbol "latency" ;
+        lv2:name "Latency" ;
+        lv2:designation lv2:latency ;
+        lv2:portProperty lv2:reportsLatency , lv2:integer , pprops:notOnGUI ;
+        lv2:minimum 0 ;
+        lv2:maximum 128 ;
+        units:unit units:frame
+    ] .

@@ -1,0 +1,8 @@
+/* Only the LV2 entry point leaves the plug-in. Everything else, including the statically linked
+   C++ runtime and JUCE, stays private, so it can never clash with another plug-in in the same host. */
+{
+    global:
+        lv2_descriptor;
+    local:
+        *;
+};

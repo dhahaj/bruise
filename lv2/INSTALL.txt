@@ -1,0 +1,48 @@
+Bruise, LV2 plug-in for PiPedal and other LV2 hosts on 64-bit Linux
+===================================================================
+
+Install
+-------
+The .deb package is the easiest way (on a Raspberry Pi, use the arm64 one):
+
+    sudo apt install ./bruise-lv2_*_arm64.deb
+
+Or copy the bundle from this archive by hand:
+
+    sudo cp -r bruise.lv2 /usr/lib/lv2/
+
+PiPedal finds new plug-ins by itself within a few seconds. If Bruise does not appear, reboot the Pi.
+It is listed as "Bruise" under Distortion. Its controls are Gain, Tone, Level, Mode (Standard or
+Custom), In Trim, Out Trim and Quality, and its 12 factory presets are in PiPedal's plug-in preset menu.
+
+Needs: 64-bit Raspberry Pi OS Bookworm or newer, or Ubuntu 22.04 or newer (arm64).
+
+Quality
+-------
+Bruise solves the whole circuit, transistor by transistor, every sample, which is heavy for a Pi. Quality
+sets how fast the circuit runs. Each step up doubles the CPU and lowers the aliasing (a faint grit on high
+notes played hard at high gain); the tone, drive and level stay the same.
+
+    Auto     Low on a Pi 4, Medium on a Pi 5, High on a PC. Start here.
+    Low      the circuit at 44.1 or 48 kHz
+    Medium   twice that
+    High     four times, like the desktop plug-in (too much for a Pi 4)
+    Ultra    eight times
+
+If PiPedal reports dropouts (xruns), choose a lower Quality or a bigger buffer.
+
+Check it on your machine
+------------------------
+    ./bruise-lv2-check bruise.lv2
+
+loads the plug-in the way an LV2 host does, runs about 50 checks on it (sound, quality levels, sample
+rates, presets, hosts that misbehave) and prints how much of one CPU core each Quality uses on your
+machine. It takes a few minutes on a Pi.
+
+Uninstall
+---------
+    sudo apt remove bruise-lv2
+
+or, if you copied it by hand:
+
+    sudo rm -r /usr/lib/lv2/bruise.lv2

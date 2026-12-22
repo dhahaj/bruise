@@ -1,0 +1,17 @@
+# Build trees and packages
+build/
+build-*/
+cmake-build-*/
+out/
+dist/
+
+# IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+CMakeUserPresets.json
+
+# OS clutter
+.DS_Store
+Thumbs.db
